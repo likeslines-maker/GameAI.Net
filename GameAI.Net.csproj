@@ -1,0 +1,62 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+ <PropertyGroup>
+ <TargetFramework>net8.0</TargetFramework>
+ <ImplicitUsings>enable</ImplicitUsings>
+ <Nullable>enable</Nullable>
+
+ <!-- NuGet metadata -->
+ <PackageId>GameAI.Net</PackageId>
+ <Version>0.1.7</Version>
+ <Authors>Arkhipov Vladimir</Authors>
+ <Description>High-performance embedded realtime AI compute library for games on .NET (fast behavior ticking,SIMD utility scoring,sparse influence graphs,quota crowd selection).</Description>
+ <PackageTags>gameai;ai;realtime;unity;behavior-tree;utility-ai;simd;dotnet</PackageTags>
+ <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+
+ <RepositoryUrl>https://github.com/likeslines-maker/GameAI.Net</RepositoryUrl>
+ <RepositoryType>git</RepositoryType>
+ <PackageProjectUrl>https://principium.pro</PackageProjectUrl>
+
+ <!-- README in NuGet -->
+ <PackageReadmeFile>README.md</PackageReadmeFile>
+
+ <!-- Important:do not require SlidingRank to be a separate NuGet dependency -->
+ <PackProjectReferences>false</PackProjectReferences>
+
+ <!-- Hook to add extra files into lib/<TFM>/ -->
+ <TargetsForTfmSpecificContentInPackage>
+ $(TargetsForTfmSpecificContentInPackage);
+ AddSlidingRankToPackage
+ </TargetsForTfmSpecificContentInPackage>
+
+ <!-- Optional -->
+ <GenerateDocumentationFile>true</GenerateDocumentationFile>
+ <NoWarn>$(NoWarn);1591</NoWarn>
+ <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+ </PropertyGroup>
+
+ <ItemGroup>
+ <!-- README + License included into the .nupkg -->
+ <None Include="README.md" Pack="true" PackagePath="\" />
+ <None Include="LICENSE.txt" Pack="true" PackagePath="\" />
+ </ItemGroup>
+
+ <ItemGroup>
+ <!-- Core engine project reference (build-time) -->
+ <ProjectReference Include="..\SlidingRank\SlidingRank.csproj" />
+ </ItemGroup>
+
+ <!-- Compute SlidingRank output path (Release/Debug follows pack configuration) -->
+ <PropertyGroup>
+ <_SlidingRankOutputDir>$(MSBuildThisFileDirectory)..\SlidingRank\bin\$(Configuration)\$(TargetFramework)\</_SlidingRankOutputDir>
+ <_SlidingRankDll>$(_SlidingRankOutputDir)SlidingRank.dll</_SlidingRankDll>
+ </PropertyGroup>
+
+ <Target Name="AddSlidingRankToPackage">
+ <Error Condition="!Exists('$(_SlidingRankDll)')" Text="SlidingRank.dll not found at '$(_SlidingRankDll)'. Build SlidingRank project or check path/TFM." />
+ <ItemGroup>
+ <TfmSpecificPackageFile Include="$(_SlidingRankDll)" PackagePath="lib\$(TargetFramework)\" />
+ </ItemGroup>
+ </Target>
+
+</Project>
